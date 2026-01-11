@@ -1,0 +1,30 @@
+name: Mirror runpod/comfyui (IMG+TTS) to GHCR
+
+on:
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Pull pinned RunPod ComfyUI image
+        run: docker pull runpod/comfyui@sha256:9e229d4c34325359e7a00f88a92e1b6b45e7f724a54e3e72dd364311595d9f6f
+
+      - name: Tag for GHCR
+        run: |
+          IMAGE="ghcr.io/${{ github.repository_owner }}/mojoe-comfyui-imgtts:fixed-2026-01-11"
+          docker tag runpod/comfyui@sha256:9e229d4c34325359e7a00f88a92e1b6b45e7f724a54e3e72dd364311595d9f6f "$IMAGE"
+          echo "IMAGE=$IMAGE" >> $GITHUB_ENV
+
+      - name: Push to GHCR
+        run: docker push "$IMAGE"
+
+      - name: Print result
+        run: echo "Pushed $IMAGE"
